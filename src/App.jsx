@@ -1150,7 +1150,7 @@ function LifeOSApp() {
     }
 
     if (page === 'wisdom') return <WisdomReadingsPage onOpenBible={openScriptureReference} />;
-    if (page === 'ministries') return <MinistriesPage />;
+    if (page === 'ministries') return <MinistriesPage onNavigate={setPage} />;
     if (page === 'songs') return <SongsPage />;
     if (page === 'novena') return <NovenaPage />;
     if (page === 'rosary' || page === 'chaplet') return <PrayerGuidePage kind={page} key={page} />;

@@ -684,6 +684,30 @@ body[data-theme='dark'] .dash-section-title { color: var(--ink); }
 .dash-premium-tag { border-radius: 6px; background: var(--green); color: #fff; }
 
 .content-page { max-width: 1120px; margin: 0 auto; gap: 22px; }
+.ministry-directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.ministry-card { border-top: 3px solid var(--gold); }
+.ministry-resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+.ministry-resources section { min-width: 0; padding: 13px; border-radius: 10px; background: var(--panel-soft); }
+.ministry-resources h4 { margin: 0 0 7px; color: var(--green-deep); font-size: .95rem; }
+body[data-theme='dark'] .ministry-resources h4 { color: var(--ink); }
+.ministry-resources ul { margin: 0; padding-left: 18px; color: var(--muted); line-height: 1.55; }
+.ministry-resource-note { margin: 8px 0 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+.ministry-live-status { padding: 10px 12px; border-left: 3px solid var(--gold); background: var(--panel-soft); color: var(--muted); }
+.ministry-live-status h4,
+.ministry-testimonies h4 { margin: 0 0 6px; color: var(--green-deep); font-size: 1rem; }
+body[data-theme='dark'] .ministry-live-status h4,
+body[data-theme='dark'] .ministry-testimonies h4 { color: var(--ink); }
+.ministry-live-status p,
+.ministry-testimonies p { margin: 0 0 8px; color: var(--muted); line-height: 1.6; }
+.ministry-testimonies { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dash-growth-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.dash-growth-summary > div { display: grid; gap: 3px; min-width: 120px; }
+.dash-growth-summary strong { color: var(--green-deep); font-size: 1.15rem; }
+body[data-theme='dark'] .dash-growth-summary strong { color: var(--ink); }
+.dash-growth-summary span { color: var(--muted); font-size: .9rem; }
+.dash-growth-summary button { margin-left: auto; }
+@media (max-width: 768px) { .ministry-directory-grid { grid-template-columns: 1fr; } .ministry-resources { grid-template-columns: 1fr 1fr; } .dash-growth-summary button { margin-left: 0; } }
+@media (max-width: 420px) { .ministry-resources { grid-template-columns: 1fr; } }
 .page-intro { max-width: 780px; padding: 20px 0 4px; }
 .page-intro h2 { color: var(--green-deep); font-size: 2.55rem; line-height: 1.12; }
 body[data-theme='dark'] .page-intro h2 { color: var(--ink); }

@@ -18,7 +18,7 @@ const FEATURES = [
   { id: 'rosary', icon: 'prayer', title: 'Rosary and Chaplet', text: 'Pray along with guided Rosary and Divine Mercy Chaplet sequences.', actions: [{ label: 'Rosary', page: 'rosary' }, { label: 'Chaplet', page: 'chaplet' }] },
   { id: 'reflections', icon: 'journal', title: 'Spiritual Reflections', text: 'Browse devotional reflections and write in your private prayer journal.', actions: [{ label: 'Find a reflection', page: 'encouragement' }, { label: 'Journal', page: 'journal' }] },
   { id: 'testimonies', icon: 'testimony', title: 'Testimonies', text: 'Record what God has done in your life and be encouraged by His faithfulness.', actions: [{ label: 'Share a testimony', page: 'testimonies' }] },
-  { id: 'ministries', icon: 'home', title: 'Church and Ministries', text: 'Discover ministries, worship songs and ways to belong to the Church.', actions: [{ label: 'Ministries', page: 'ministries' }, { label: 'Worship songs', page: 'songs' }] }
+  { id: 'ministries', icon: 'home', title: 'Church and Ministries', text: 'Explore nine ministry pathways, with prayer, song, Scripture, and teaching resources.', actions: [{ label: 'Explore ministries', page: 'ministries' }, { label: 'Worship songs', page: 'songs' }] }
 ];
 
 const formatClock = (time) => {
@@ -334,6 +334,12 @@ export default function HomeDashboard({
 
       <section aria-labelledby="dash-growth-title">
         <h3 className="dash-section-title" id="dash-growth-title">Grow in the Spirit</h3>
+        <div className="dash-growth-summary" aria-label="Spiritual growth progress">
+          <div><strong>{growthSummary.todayCompleted} of 3</strong><span>daily practices today</span></div>
+          <div><strong>{growthSummary.activeDaysThisWeek} of 7</strong><span>active days this week</span></div>
+          <div><strong>{growthSummary.currentStreak}</strong><span>day current streak</span></div>
+          <button className="dash-button dash-button-outline" onClick={() => onNavigate('growth')}>View growth progress</button>
+        </div>
         <div className="dash-shortcuts">
           {shortcuts.map((shortcut) => (
             <button className="dash-shortcut" key={shortcut.page} onClick={() => onNavigate(shortcut.page)}>

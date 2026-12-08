@@ -63,10 +63,42 @@ export const CHAPLET_STEPS = [
 ];
 
 export const MINISTRIES = [
-  { name: 'Praise and Worship', focus: 'Help the community pray through music, song, and attentive participation in worship.', nextStep: 'Ask the parish coordinator about rehearsal times, safeguarding expectations, and the music schedule.' },
-  { name: 'Intercession', focus: 'Pray for the needs of the Church, the parish, and the wider community with humility and discretion.', nextStep: 'Learn the parish process for receiving and handling prayer intentions privately.' },
-  { name: 'Healing and Deliverance', focus: 'Offer pastoral prayer in coordination with parish leadership and appropriate professional care.', nextStep: 'Speak with a priest or ministry lead about diocesan guidance, safeguarding, and referral practices.' },
-  { name: 'Teaching and Evangelization', focus: 'Support faith formation and share the Gospel in a way that respects people and Catholic teaching.', nextStep: 'Ask about formation requirements, approved materials, and opportunities to serve.' }
+  {
+    name: 'Healing Ministry', focus: 'Pray with people who are ill or suffering, in coordination with parish leadership and appropriate professional care.', nextStep: 'Speak with a priest or ministry lead about diocesan guidance, safeguarding, and referral practices.',
+    prayers: ['Prayer for the sick', 'Prayer for comfort and strength'], songs: ['Be Still, My Soul'], scriptures: ['James 5:14–16', 'Psalm 147:3'], teachings: ['Compassionate accompaniment', 'Praying with consent and respecting privacy']
+  },
+  {
+    name: 'Deliverance Ministry', focus: 'Support people seeking spiritual care through authorised pastoral channels and with dignity.', nextStep: 'Contact a priest; this directory is not a substitute for diocesan discernment or professional care.',
+    prayers: ['The Lord’s Prayer', 'Prayer for peace'], songs: ['A Mighty Fortress Is Our God'], scriptures: ['Ephesians 6:10–18', 'Psalm 91'], teachings: ['Discernment and pastoral referral', 'Safety, dignity, and appropriate boundaries']
+  },
+  {
+    name: 'Worship & Music Ministry', focus: 'Help the community pray through music, song, and attentive participation in worship.', nextStep: 'Ask the parish coordinator about rehearsal times, safeguarding expectations, and the music schedule.',
+    prayers: ['Prayer before serving in music', 'Come, Holy Spirit'], songs: ['Veni Creator Spiritus', 'Holy God, We Praise Thy Name'], scriptures: ['Psalm 150', 'Colossians 3:16'], teachings: ['Music as prayer and service', 'Choosing music with the parish liturgy team']
+  },
+  {
+    name: 'Prophetic & Word Ministry', focus: 'Encourage Scripture reflection and prayerful discernment in service of the community.', nextStep: 'Seek formation and guidance from parish leadership; share words humbly and test them in community.',
+    prayers: ['Prayer for wisdom', 'Prayer for listening'], songs: ['Speak, O Lord'], scriptures: ['1 Corinthians 14:1–3', '1 Thessalonians 5:19–21'], teachings: ['Reading Scripture in context', 'Discernment, humility, and accountability']
+  },
+  {
+    name: 'Youth Ministry', focus: 'Help young people grow in faith, friendship, service, and belonging.', nextStep: 'Ask the parish youth coordinator about activities, volunteer checks, and safeguarding requirements.',
+    prayers: ['Prayer for young people', 'Prayer for courage'], songs: ['This Little Light of Mine'], scriptures: ['1 Timothy 4:12', 'Jeremiah 29:11'], teachings: ['Faith, identity, and belonging', 'Safe and welcoming youth activities']
+  },
+  {
+    name: 'Children Ministry', focus: 'Support children’s prayer, faith formation, and participation in parish life.', nextStep: 'Contact parish leadership about approved formation materials and child safeguarding procedures.',
+    prayers: ['Prayer for children', 'Prayer of thanksgiving'], songs: ['Jesus Loves Me'], scriptures: ['Mark 10:13–16', 'Psalm 127:3'], teachings: ['Sharing faith in age-appropriate ways', 'Child protection and safe service']
+  },
+  {
+    name: 'Family & Marriage Ministry', focus: 'Encourage families and couples through prayer, community, and pastoral support.', nextStep: 'Ask parish leadership about family programmes and appropriate pastoral or professional referrals.',
+    prayers: ['Prayer for families', 'Prayer for married couples'], songs: ['Where Charity and Love Prevail'], scriptures: ['Colossians 3:12–17', '1 Corinthians 13:4–7'], teachings: ['Listening and serving within family life', 'Finding pastoral support together']
+  },
+  {
+    name: 'Evangelism & Missions Ministry', focus: 'Share the Gospel through respectful invitation, witness, and service.', nextStep: 'Connect with the parish mission lead and learn local guidance for outreach.',
+    prayers: ['Prayer for mission', 'Prayer for neighbours'], songs: ['Go Make of All Disciples'], scriptures: ['Matthew 28:19–20', 'Romans 10:14–15'], teachings: ['Witness through service', 'Respectful invitation and listening']
+  },
+  {
+    name: 'Charity & Welfare Ministry', focus: 'Respond to practical needs with compassion, discretion, and community partnership.', nextStep: 'Ask the parish charity or welfare coordinator about current needs and safe referral processes.',
+    prayers: ['Prayer for those in need', 'Prayer for generosity'], songs: ['Brother, Sister, Let Me Serve You'], scriptures: ['Matthew 25:35–40', 'James 2:14–17'], teachings: ['Dignity, confidentiality, and practical care', 'Connecting people with trusted local support']
+  }
 ];
 
 export const SONGS = [

@@ -1,8 +1,7 @@
-# LIFEOS — The Living Word
+# SHEKINA — The Living Word
 
 ## 1. Project introduction
-
-LIFEOS — The Living Word is an existing Christian Bible, devotional, spiritual-growth, and community web application. It combines a React-based single-page app with standalone HTML reading pages, local-first personal tools, and optional Supabase-backed community publishing.
+SHEKINA — The Living Word is an existing Christian Bible, devotional, spiritual-growth, and community web application. It combines a React-based single-page app with standalone HTML reading pages, local-first personal tools, and optional Supabase-backed community publishing.
 
 The project is intended to make Scripture reading, reflection, prayer, and formation resources accessible from desktop and mobile browsers, including as an installable Progressive Web App (PWA).
 
@@ -98,7 +97,7 @@ The repository does not contain a separate application server. Supabase supplies
 - `src/lib/` contains focused local-data and calculation helpers, including the Bible, devotional-date, reading-history, reminder, and spiritual-growth logic.
 - `public/` contains PWA assets, the service worker, and shared navigation styling.
 - `vite.config.js` includes the React app and standalone HTML pages in the multi-page production build.
-- `LIFEOS_ARCHIVE/` contains preserved legacy project material and is not the active React entry point.
+- `SHEKINAH_ARCHIVE/` contains preserved legacy project material and is not the active React entry point.
 
 ## 7. Supabase integration and database structure
 

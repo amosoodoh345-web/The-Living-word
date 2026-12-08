@@ -297,21 +297,40 @@ export function PrayerGuidePage({ kind }) {
   );
 }
 
-export function MinistriesPage() {
+export function MinistriesPage({ onNavigate }) {
   return (
     <main className="content-page lifeos-content-page">
       <section className="page-intro">
         <p className="eyebrow">Serve with your parish</p>
         <h2>Ministries directory</h2>
         <p>These are general ministry descriptions. Participation, safeguarding, and pastoral guidance are determined by each parish and diocese.</p>
+        <div className="devotion-guide-links" aria-label="Ministry resources">
+          <button className="secondary-btn" onClick={() => onNavigate?.('songs')}>Songs & worship</button>
+          <button className="secondary-btn" onClick={() => onNavigate?.('testimonies')}>Community testimonies</button>
+        </div>
       </section>
-      <section className="lifeos-card-grid">
+      <section className="ministry-directory-grid" aria-label="Nine ministry pathways">
         {MINISTRIES.map((ministry) => (
-          <article className="lifeos-pathway" key={ministry.name}>
-            <p className="mini-label">Ministry</p>
+          <article className="lifeos-pathway ministry-card" key={ministry.name}>
+            <p className="mini-label">Ministry pathway</p>
             <h3>{ministry.name}</h3>
             <p>{ministry.focus}</p>
             <p className="ministry-next-step"><strong>Getting started:</strong> {ministry.nextStep}</p>
+            <div className="ministry-resources">
+              <section aria-label={`${ministry.name} prayers`}><h4>Prayer resources</h4><ul>{ministry.prayers.map((item) => <li key={item}>{item}</li>)}</ul><p className="ministry-resource-note">Use these as starting points for personal prayer and parish discernment.</p></section>
+              <section aria-label={`${ministry.name} songs`}><h4>Songs</h4><ul>{ministry.songs.map((item) => <li key={item}>{item}</li>)}</ul></section>
+              <section aria-label={`${ministry.name} scriptures`}><h4>Scriptures</h4><ul>{ministry.scriptures.map((item) => <li key={item}>{item}</li>)}</ul></section>
+              <section aria-label={`${ministry.name} teachings`}><h4>Teachings</h4><ul>{ministry.teachings.map((item) => <li key={item}>{item}</li>)}</ul></section>
+            </div>
+            <section className="ministry-live-status" aria-label={`${ministry.name} activities`}>
+              <h4>Events & activities</h4>
+              <p><strong>No live activities are published yet.</strong> Check with your parish for current opportunities.</p>
+            </section>
+            <section className="ministry-testimonies" aria-label={`${ministry.name} testimonies`}>
+              <h4>Testimonies</h4>
+              <p>Browse community stories shared across LIFEOS. They are not yet tagged to individual ministries, and submissions are reviewed before publication.</p>
+              {onNavigate && <button className="text-button" onClick={() => onNavigate('testimonies')}>Open community testimonies <span aria-hidden="true">→</span></button>}
+            </section>
           </article>
         ))}
       </section>
