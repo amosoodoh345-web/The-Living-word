@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Icon } from './Icons';
 import { SITE_NAVIGATION } from './siteNavigation';
+import { getPreferredName, MAX_PREFERRED_NAME_LENGTH } from './lib/preferredName';
 
 const permissionLabels = {
   granted: 'Allowed',
@@ -20,17 +22,43 @@ export default function ProfilePage({
   session,
   authReady,
   sessionError,
+  onSavePreferredName,
   onSignOut,
   onNavigate
 }) {
   const enabledReminders = reminders.filter((reminder) => reminder.enabled).length;
+  const savedName = getPreferredName(session?.user);
+  const [preferredName, setPreferredName] = useState(savedName);
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState('');
+  const [nameMessage, setNameMessage] = useState('');
+
+  useEffect(() => {
+    setPreferredName(savedName);
+  }, [savedName]);
+
+  async function submitPreferredName(event) {
+    event.preventDefault();
+    setNameError('');
+    setNameMessage('');
+    setSavingName(true);
+    try {
+      await onSavePreferredName(preferredName);
+      setPreferredName(preferredName.trim());
+      setNameMessage(preferredName.trim() ? 'Your preferred name has been saved.' : 'Your preferred name has been cleared.');
+    } catch (error) {
+      setNameError(error.message || 'Could not save your preferred name. Please try again.');
+    } finally {
+      setSavingName(false);
+    }
+  }
 
   return (
     <main className="content-page profile-page">
       <section className="page-intro">
         <p className="eyebrow">Your space</p>
         <h2>Profile & settings</h2>
-        <p>Your reflections, progress, and preferences are saved only on this device. Signing in is only needed for community testimonies.</p>
+        <p>Your reflections, progress, and device settings stay on this device. Sign in to save your preferred name to your account and participate in the community.</p>
       </section>
 
       <section className="panel profile-section" aria-label="Community account">
@@ -44,6 +72,29 @@ export default function ProfilePage({
         ) : (
           <div className="profile-row">
             <span>Not signed in<small>Sign in to share with the community.</small></span>
+            <button className="secondary-btn small" onClick={() => onNavigate('signin')}>Sign in</button>
+          </div>
+        )}
+      </section>
+
+      <section className="panel profile-section" aria-label="Personal settings">
+        <div className="section-heading"><div><p className="mini-label">Personal</p><h3>What should we call you?</h3></div></div>
+        {!authReady ? <p role="status">Checking your session...</p> : session ? (
+          <form className="profile-name-form" onSubmit={submitPreferredName}>
+            <label htmlFor="preferred-name">Preferred name or nickname</label>
+            <p id="preferred-name-help">Shown in your welcome greeting, separate from your account name and email. Leave blank to use the default greeting.</p>
+            <input id="preferred-name" type="text" value={preferredName} maxLength={MAX_PREFERRED_NAME_LENGTH} aria-describedby="preferred-name-help" disabled={savingName} onChange={(event) => {
+              setPreferredName(event.target.value);
+              setNameError('');
+              setNameMessage('');
+            }} />
+            <button type="submit" className="secondary-btn" disabled={savingName}>{savingName ? 'Saving...' : 'Save'}</button>
+            {nameError && <p role="alert">{nameError}</p>}
+            {nameMessage && <p role="status">{nameMessage}</p>}
+          </form>
+        ) : (
+          <div className="profile-row">
+            <span>Sign in to save a preferred name to your account.</span>
             <button className="secondary-btn small" onClick={() => onNavigate('signin')}>Sign in</button>
           </div>
         )}

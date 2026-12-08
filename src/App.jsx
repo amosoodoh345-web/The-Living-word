@@ -40,6 +40,7 @@ import { SEMINAR_SESSIONS } from './data/lifeosContent';
 import { PUBLIC_PAGES } from './data/publicNavigation';
 import { supabase } from './lib/supabase';
 import { confirmationDestination } from './lib/authNavigation';
+import { savePreferredName } from './lib/preferredName';
 
 const translations = [
   { id: 'kjv', label: 'KJV', fullName: 'King James Version (with Apocrypha)' },
@@ -693,9 +694,15 @@ function LifeOSApp() {
     if (page === 'profile') {
       return (
         <ProfilePage
+          key={session?.user?.id || 'guest'}
           session={session}
           authReady={authReady}
           sessionError={sessionError}
+          onSavePreferredName={async (name) => {
+            const userId = session?.user?.id;
+            const user = await savePreferredName(supabase, userId, name);
+            setSession((current) => current?.user?.id === userId ? { ...current, user } : current);
+          }}
           onSignOut={async () => {
             const { error } = await supabase.auth.signOut();
             if (error) setNotice(error.message || 'Could not sign out.');
@@ -1237,6 +1244,7 @@ function LifeOSApp() {
 
     return (
       <HomeDashboard
+        user={session?.user}
         onNavigate={setPage}
         onOpenScripture={openScriptureReference}
         onOpenSession={openSeminarSession}

@@ -7,6 +7,7 @@ import { extractPassageText, getDailyScripture } from './lib/dailyScripture';
 import { formatCountdown, getNextReminder } from './lib/reminders';
 import { SITE_NAVIGATION } from './siteNavigation';
 import { PUBLIC_PAGES } from './data/publicNavigation';
+import { homeGreeting } from './lib/preferredName';
 
 const DAY_MS = 86400000;
 
@@ -77,7 +78,8 @@ export default function HomeDashboard({
   journalCount,
   lastRead,
   onContinueReading,
-  onOpenEncouragement
+  onOpenEncouragement,
+  user
 }) {
   const now = useNow(30000);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -124,7 +126,7 @@ export default function HomeDashboard({
           <CrossLogo />
           <div>
             <p className="dash-app-name">LIFE IN THE SPIRIT</p>
-            <h2 className="dash-greeting">Welcome, Child of God.</h2>
+            <h2 className="dash-greeting">{homeGreeting(user)}</h2>
           </div>
         </div>
         <div className="dash-header-actions">
@@ -173,17 +175,33 @@ export default function HomeDashboard({
 
       <section className="dash-hero" aria-labelledby="dash-hero-title">
         <div className="dash-hero-glow" aria-hidden="true" />
-        <p className="dash-hero-eyebrow">Life in the Spirit</p>
-        <h1 id="dash-hero-title">LIFEOS</h1>
-        <p className="dash-hero-lead">“Come to me, all you who are weary and burdened, and I will give you rest.” Walk closer to God each day through Scripture, prayer and learning.</p>
-        <p className="dash-hero-ref">Matthew 11:28</p>
-        <div className="dash-actions">
-          <button className="dash-button dash-button-gold" onClick={() => onNavigate('bible')}>Read the Bible <Icon name="arrow" size={18} /></button>
-          <button className="dash-button dash-button-ghost" onClick={() => (nextSession ? onOpenSession(nextSession.id) : onNavigate('seminar'))}>
-            {completedSessions > 0 && nextSession ? 'Continue the Seminar' : 'Begin the Seminar'}
-          </button>
-          <button className="dash-button dash-button-ghost" onClick={() => onNavigate('devotional')}>Daily Devotional</button>
+        <div className="dash-hero-copy">
+          <p className="dash-hero-eyebrow">Life in the Spirit</p>
+          <h1 id="dash-hero-title">LIFEOS</h1>
+          <blockquote className="dash-hero-quote">“Come to me, all you who are weary and burdened, and I will give you rest.”</blockquote>
+          <p className="dash-hero-ref">Matthew 11:28</p>
+          <p className="dash-hero-lead">Walk closer to God each day through Scripture, prayer and learning.</p>
+          <div className="dash-actions">
+            <button className="dash-button dash-button-gold" onClick={() => onNavigate('bible')}><Icon name="book" size={18} /> Read the Bible</button>
+            <button className="dash-button dash-button-ghost" onClick={() => (nextSession ? onOpenSession(nextSession.id) : onNavigate('seminar'))}>
+              <Icon name="learn" size={18} /> {completedSessions > 0 && nextSession ? 'Continue the Seminar' : 'Begin the Seminar'}
+            </button>
+            <button className="dash-button dash-button-ghost" onClick={() => onNavigate('devotional')}><Icon name="heart" size={18} /> Daily Devotional</button>
+          </div>
         </div>
+        <svg className="dash-hero-illustration" viewBox="0 0 360 320" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="dash-light"><stop stopColor="#f9dda0" stopOpacity=".55" /><stop offset="1" stopColor="#d6ad55" stopOpacity="0" /></radialGradient>
+            <linearGradient id="dash-book-page" x2="0" y2="1"><stop stopColor="#fff4d4" /><stop offset="1" stopColor="#c6a567" /></linearGradient>
+          </defs>
+          <circle cx="180" cy="112" r="118" fill="url(#dash-light)" />
+          <circle cx="180" cy="105" r="76" fill="none" stroke="#d6ad55" strokeOpacity=".25" />
+          <path d="M180 31v125M151 68h58" fill="none" stroke="#e9cd88" strokeWidth="8" strokeLinecap="round" />
+          <path d="M28 247c42-31 99-40 152-8 53-32 110-23 152 8v22c-53-24-99-23-152 3-53-26-99-27-152-3z" fill="#987545" stroke="#e4c47b" strokeWidth="2" />
+          <path d="M32 242c48-35 104-31 148-3v26c-43-25-96-31-148-6zm296 0c-48-35-104-31-148-3v26c43-25 96-31 148-6z" fill="url(#dash-book-page)" stroke="#d6ad55" strokeWidth="2" />
+          <path d="M45 239c38-19 82-17 122 3m148-3c-38-19-82-17-122 3M180 238v28" fill="none" stroke="#a57f48" strokeOpacity=".65" strokeWidth="2" />
+          <path d="M93 50l-5-7m185 29 7-5M60 158h-9m259-19h9" fill="none" stroke="#e9cd88" strokeWidth="2" strokeLinecap="round" opacity=".7" />
+        </svg>
       </section>
 
       <section className="dash-features" aria-labelledby="dash-features-title">

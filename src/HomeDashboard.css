@@ -1,0 +1,195 @@
+.is-home .dash {
+  --dash-navy: #062d1b;
+  --dash-royal: #0b5135;
+  --dash-gold: #d6ad55;
+  --dash-gold-soft: #f0da9d;
+}
+
+.is-home .dash-header,
+body[data-theme='dark'] .is-home .dash-header {
+  padding: 14px 18px;
+  border: 1px solid rgba(214, 173, 85, .55);
+  border-radius: 16px;
+  background: #062d1b;
+  box-shadow: 0 12px 30px rgba(6, 45, 27, .16);
+}
+
+.is-home .dash-app-name,
+body[data-theme='dark'] .is-home .dash-app-name {
+  color: #e6c982;
+  font-size: .72rem;
+}
+
+.is-home .dash-greeting,
+body[data-theme='dark'] .is-home .dash-greeting {
+  color: #fffaf0;
+  overflow-wrap: anywhere;
+}
+
+.is-home .dash-brand,
+.is-home .dash-brand > div { min-width: 0; }
+.is-home .dash-header-actions { flex-shrink: 0; }
+
+.is-home .dash-header .dash-logo circle {
+  fill: #062d1b;
+  stroke: #d6ad55;
+}
+
+.is-home .dash-header .dash-icon-button,
+body[data-theme='dark'] .is-home .dash-header .dash-icon-button {
+  border-color: rgba(214, 173, 85, .45);
+  background: rgba(255, 255, 255, .06);
+  color: #f4dfaa;
+}
+
+.is-home .dash-header .dash-icon-button:hover {
+  background: rgba(214, 173, 85, .16);
+}
+
+.is-home .dash-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(220px, .75fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 480px;
+  overflow: hidden;
+  padding: clamp(32px, 5vw, 64px);
+  border: 1px solid rgba(214, 173, 85, .7);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 82% 25%, rgba(214, 173, 85, .23), transparent 38%),
+    radial-gradient(ellipse at 45% 115%, rgba(17, 100, 66, .6), transparent 50%),
+    linear-gradient(120deg, #062d1b 10%, #0b5135 100%);
+  box-shadow: 0 22px 48px rgba(6, 45, 27, .2);
+}
+
+.is-home .dash-hero::after {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(214, 173, 85, .2);
+  border-radius: 15px;
+  content: '';
+  pointer-events: none;
+}
+
+.is-home .dash-hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.is-home .dash-hero-eyebrow {
+  color: #e6c982;
+  font-size: .75rem;
+  letter-spacing: .22em;
+}
+
+.is-home .dash-hero h1 {
+  margin: 12px 0 18px;
+  color: #fff7e2;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(3.8rem, 7vw, 6.4rem);
+  letter-spacing: .07em;
+  line-height: 1;
+}
+
+.is-home .dash-hero-quote {
+  max-width: 580px;
+  margin: 0;
+  color: #fff7e7;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.is-home .dash-hero-ref {
+  margin-top: 12px;
+  color: #e6c982;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.is-home .dash-hero-lead {
+  margin-top: 22px;
+  color: #e5eee4;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.is-home .dash-hero .dash-actions {
+  margin-top: 24px;
+  gap: 10px;
+}
+
+.is-home .dash-hero .dash-button {
+  min-height: 48px;
+  border-radius: 10px;
+}
+
+.is-home .dash-hero .dash-button-gold {
+  border-color: #d6ad55;
+  background: #d6ad55;
+  color: #062d1b;
+}
+
+.is-home .dash-hero .dash-button-ghost {
+  border-color: rgba(230, 201, 130, .65);
+  background: rgba(6, 45, 27, .32);
+  color: #fffaf0;
+}
+
+.is-home .dash-hero .dash-button:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .2);
+}
+
+.dash-hero-illustration {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+}
+
+@media (max-width: 768px) {
+  .is-home .dash {
+    background: #f8f3e8;
+  }
+
+  body[data-theme='dark'] .is-home .dash {
+    background: #201719;
+  }
+
+  .is-home .dash-header,
+  body[data-theme='dark'] .is-home .dash-header {
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .is-home .dash-header-actions { gap: 5px; }
+  .is-home .dash-header .dash-icon-button { width: 44px; height: 44px; }
+  .is-home .dash-greeting { font-size: clamp(1rem, 4vw, 1.4rem); }
+  .is-home .dash-hero {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 32px 24px;
+  }
+  .is-home .dash-hero-illustration {
+    width: min(230px, 65%);
+    margin: -5px auto -15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .is-home .dash-header .dash-logo { width: 40px; height: 40px; }
+  .is-home .dash-brand { gap: 7px; }
+  .is-home .dash-app-name { font-size: .6rem; letter-spacing: .08em; }
+  .is-home .dash-hero .dash-actions { display: grid; }
+  .is-home .dash-hero .dash-button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-home .dash-hero .dash-button { transition: none; }
+}

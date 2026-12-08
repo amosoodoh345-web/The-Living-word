@@ -5,6 +5,7 @@ import './index.css';
 import './theme.css';
 import './BibleReader.css';
 import './MobileExperience.css';
+import './HomeDashboard.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
