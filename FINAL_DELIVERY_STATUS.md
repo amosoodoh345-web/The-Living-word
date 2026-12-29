@@ -1,49 +1,52 @@
-# LIFEOS / The Living Word — Delivery Status
+# LIFEOS — Current Project Status
 
-Updated 8 December 2026. This report describes the repository state inspected in this workspace. A passing local build does not prove that the configured Supabase project or a deployed site works.
+Updated 29 December 2026. This report describes the repository state in this workspace. It does not certify the remote Supabase project or a deployed website.
 
-## Work completed in this pass
+## Acceptance status
 
-- Expanded the existing ministry directory from four broad entries to nine named ministry pathways.
-- Added per-ministry resource groupings for prayer resources, songs, Scripture references, and teaching topics.
-- Added an explicit empty state for events and activities; no live event data is fabricated.
-- Added an explanation and navigation to the shared, moderator-reviewed testimony feed. The feed is not ministry-tagged.
-- Added dashboard indicators for today's practices, active days this week, and the current growth streak.
-- Preserved the existing React/Vite, Supabase, and local-first architecture. No database migrations or environment files were changed.
-
-## Phase checklist
-
-| Phase | Status | Current evidence and remaining work |
+| Area | Status | Evidence and remaining verification |
 | --- | --- | --- |
-| 1. Foundation | Existing foundation present | Dashboard, navigation, nine ministries, and growth indicators exist. |
-| 2. Ministry experience | Partial | Nine pathways now show mission/focus and resource sections. They are directory cards, not separate ministry landing routes. Event sections are honest empty states; testimonies use the shared feed and are not ministry-specific. Add ministry detail routes and approved content after pastoral review. |
-| 3. Growth and daily experience | Partial | Daily Scripture, devotional, journal, saved verses/history, seminar progress, reminders, and daily practices exist. Personal data is stored in browser local storage and is not synced to signed-in accounts. A private prayer list and Scripture-linked notes are not implemented. |
-| 4. Prayer, Rosary, worship | Partial | Prayer intentions, prayer guides, novena, Rosary, chaplet, and song metadata exist. Song lyrics are not reproduced. Dedicated prayer-room, Friday worship, and intercession meeting resources are not implemented. |
-| 5. Testimonies and community | Partial / substantial | Supabase-backed testimony submissions, approval moderation, comments, and reports exist in code and migrations. Live database behavior was not verified. Privacy choices beyond public-after-approval and ministry categories are not implemented. |
-| 6. Seminars, events, notifications | Partial | Seven-session seminar and local reminder schedule exist. There is no event database, event registration, event administration, or server push scheduler. Browser reminders are best-effort while the app can run. |
-| 7. Accounts and personalization | Partial | Registration, sign-in, confirmation/recovery flows, session handling, and preferred-name metadata exist. Personal journal, growth, reminders, and saved resources remain device-local. Account deletion and user data export are not implemented. |
-| 8. Administration | Partial | Moderator-only testimony, comment, report, and settings views exist. User, ministry, event, and general content management are not implemented. Settings for notifications/moderation are preferences and do not themselves deliver notifications or alter moderation behavior. |
-| 9. Premium and payments | Not implemented | No checkout, subscription, transaction, or payment-history system exists. Do not present premium as available. For Nigeria, Paystack documents local channels including USSD and recurring subscriptions for cards/direct debit; integration still needs business/provider approval, a trusted server, credentials, and legal/product decisions. See [Paystack payment channels](https://paystack.com/docs/payments/payment-channels/), [subscriptions](https://paystack.com/docs/payments/subscriptions/), and [webhooks](https://paystack.com/docs/payments/webhooks/). |
-| 10. Design and UX | Partial | Existing green/gold/cream themes, dark mode, mobile layouts, and responsive navigation were preserved. Full device/browser accessibility and responsive QA remains. |
-| 11. Security and QA | Partial | Existing community SQL uses RLS and moderator checks. The repository was inspected; live policies, Auth settings, runtime behavior, and other-user isolation were not tested against a configured Supabase project. |
-| 12. Deployment | Not ready for production sign-off | Local tests and build pass. Live Supabase setup, production environment variables, deployed HTTPS behavior, privacy contact, policy/content review, and device testing remain. |
+| Frontend | IMPLEMENTED BUT NOT FULLY TESTED | React pages exist for Bible, devotionals, prayer, growth, community, learning, worship, notifications, AI, monetization, and administration. The app builds; browser and device interaction tests remain. |
+| Backend | IMPLEMENTED BUT NOT FULLY TESTED | Ten Supabase Edge Functions and SQL migrations exist. Deployment, secrets, logs, and live requests have not been inspected. |
+| Supabase integration | BLOCKED | The configured frontend points to project ref `tuczafcifjgqmbffnaet`, but this has not been confirmed as the intended LIFEOS production project. The live app reports missing `public.learning_courses` and `public.public_platform_settings()`. The Supabase dashboard requires sign-in, so applied migrations, Auth, Storage, and live RLS cannot be inspected or changed. |
+| Authentication | IMPLEMENTED BUT NOT FULLY TESTED | Sign-up, sign-in, confirmation/recovery flows, password reset, sessions, and preferred-name metadata are present. Auth redirects support the optional `VITE_SITE_URL`; the local environment does not set it. Remote Auth and email settings remain unverified. |
+| Database and security | IMPLEMENTED BUT NOT FULLY TESTED | Sixteen local migrations define the app schema, policies, functions, and private paid-products bucket. Source RLS is not proof that any remote migration or policy is applied. The live schema-cache failures indicate required migration objects are absent or not exposed. |
+| Bible | IMPLEMENTED BUT NOT FULLY TESTED | KJV, WEB, and BBE selection, 73-book catalog, chapter/verse navigation, search, saved verses, reading history, offline cache, and browser speech playback are present. Full chapter/translation browser coverage remains. |
+| Spiritual growth | IMPLEMENTED BUT NOT FULLY TESTED | Devotional, prayer, seminar, learning, worship, reminders, and growth tools exist. Live persistence and closed-app notification delivery remain unverified. |
+| Community | IMPLEMENTED BUT NOT FULLY TESTED | Testimonies, posts, comments, reports, groups, events, messages, and moderation code exists. Cross-account isolation has not been tested against Supabase. |
+| Admin dashboard | IMPLEMENTED BUT NOT FULLY TESTED | `/admin` direct routing, moderator tools, and platform administration UI/functions exist. Remote roles and policy enforcement remain unverified. |
+| Monetization | IMPLEMENTED BUT NOT FULLY TESTED | Paystack-oriented checkout, subscriptions, products, refunds, and donations are represented in code. No payment was activated or tested; provider secrets and approvals are not verified. |
+| Mobile responsiveness | IMPLEMENTED BUT NOT FULLY TESTED | Responsive styles, PWA assets, and Capacitor Android scaffolding exist. Device testing and store readiness remain. |
+| Build and unit tests | COMPLETED AND TESTED | Latest `npm run build` succeeds. Latest `npm test` passes 44/44 tests. No automated browser-driven suite ran. |
+| GitHub | BLOCKED | Local branch is `shekina-development`; an `origin` remote name is configured. Remote repository status was not inspected or changed. |
+| Vercel | BLOCKED | Vercel rewrite for `/admin` exists and the build succeeds, but the Vercel dashboard requires sign-in and no deployment or production environment variables could be verified. |
 
-## Verification performed
+## Changes made in this pass
 
-- `npm test`: passed, 27 tests, 0 failures.
-- `npm run build`: passed with Vite 5.4.21; 126 modules transformed.
-- `git diff --check`: passed.
-- Browser-driven route and interaction tests were not run.
-- No live Supabase project was queried; migration presence does not prove migrations are applied.
-- No database changes were made in this pass.
+- Fixed `/admin` startup routing and added route regression tests.
+- Added route-level lazy loading. The previous 559 kB startup chunk is now split; the build no longer reports an oversized chunk.
+- Added a private `paid-products` Storage bucket migration with content-manager-only file access. Purchaser downloads remain gated by the `download-product` Edge Function.
+- Added `user_personal_libraries`, protected by owner-only RLS, for saved verses, reading history, journal entries, seminar progress, testimony drafts, reminders, growth activity, and prayer focus.
+- Added account-scoped personal-library loading, offline cache, explicit guest-data import/merge, retry status, and unit tests. Guest data is not silently assigned to an account.
+- Added canonical auth redirect support through `VITE_SITE_URL` so production confirmation and password-recovery links can use the deployed HTTPS origin.
+- Updated the README and this status report to reflect current migrations and features.
 
-## Deployment gates
+These migrations were added to the repository only. They were not applied to Supabase. Account-library cloud sync and private product downloads require the corresponding migrations and Edge Functions to be deployed first.
 
-1. Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the deployment environment. Never use a service-role key in browser code.
-2. Apply and verify the existing Supabase migrations in order, then configure email confirmation, recovery redirects, and the first moderator account.
-3. Decide whether private personal data should sync. If yes, design an account-owned schema with strict RLS, explicit guest-data import behavior, account-switch handling, and export/deletion flows before enabling sync.
-4. Build event and ministry management using moderator-only database policies; keep public events empty until real approved records exist.
-5. Obtain pastoral/content review, privacy-policy contact details, and legal/provider approval before public launch or payments.
-6. Test sign-up, confirmation, sign-in, password recovery, cross-account privacy, moderation, and mobile navigation against staging, then deploy over HTTPS.
+## Build and test details
 
-The worktree already contained a user edit to `LIFEOS_PROJECT_DOCUMENTATION.md` changing its branding text to SHEKINA. That document was left untouched by this pass.
+- Production build: passed with Vite 5.4.21; latest build completed successfully.
+- Unit suite: 44 passed, 0 failed.
+- Read-only browser verification: the app is connected to the configured Supabase project, but PostgREST reports `public.learning_courses` and `public.public_platform_settings()` missing from its schema cache.
+- `git diff --check`: passed. Git printed a line-ending normalization warning for `src/data/bibleLibrary.js`.
+- The initial sandbox attempts to run Node/esbuild failed with `spawn EPERM`; rerunning with the requested child-process permissions succeeded.
+
+## Remaining release gates
+
+1. Sign in to the Supabase dashboard, confirm that project ref `tuczafcifjgqmbffnaet` is the intended LIFEOS project, and compare its schema and migration history with the repository before applying any migrations.
+2. Apply the migrations only after reviewing the target project, especially the new private Storage bucket and personal-library table. Confirm live RLS and cross-account access behavior.
+3. Verify Supabase Auth redirects, email delivery, administrator bootstrap, Edge Function deployment, and server-side secret configuration without exposing secret values.
+4. Test sign-up, recovery, profile changes, personal-library sync/import, community isolation, moderation, product entitlements, and notifications against staging.
+5. Supply the real privacy contact, obtain pastoral/content and payment-provider review, test supported browsers/devices, and deploy only after approval.
+
+No remote database changes, payment activation, Git commit/push, or deployment were performed. Vercel, Supabase, and GitHub sign-in were not available in the active browser sessions.

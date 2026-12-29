@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from './lib/supabase';
 import { validateAccount } from './lib/authValidation';
-import { accountDestination } from './lib/authNavigation';
+import { accountDestination, authRedirectUrl } from './lib/authNavigation';
 import './AuthPage.css';
 
 const headings = {
@@ -12,11 +12,7 @@ const headings = {
 };
 
 function authRedirect(type) {
-  const url = new URL(window.location.href);
-  url.search = '';
-  url.hash = '';
-  url.searchParams.set('auth', type);
-  return url.toString();
+  return authRedirectUrl(type, window.location.href, import.meta.env.VITE_SITE_URL);
 }
 
 export default function AuthPage({ mode, session, onNavigate }) {

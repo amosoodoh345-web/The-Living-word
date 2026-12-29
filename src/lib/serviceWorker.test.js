@@ -38,3 +38,29 @@ test('service worker fails installation if the essential shell cannot be cached'
   });
   await assert.rejects(installation, /shell unavailable/);
 });
+
+test('push notifications show a safe same-origin target and notification clicks navigate', async () => {
+  const source = await readFile(new URL('../../public/service-worker.js', import.meta.url), 'utf8');
+  const listeners = {};
+  let shown, navigated, focused = false;
+  const client = { navigate: async (url) => { navigated = url; }, focus: async () => { focused = true; } };
+  runInNewContext(source, {
+    URL,
+    self: {
+      location: { origin: 'https://shekina.example' },
+      registration: { showNotification: async (title, options) => { shown = { title, options }; } },
+      clients: { matchAll: async () => [client], openWindow: async () => undefined },
+      addEventListener: (name, callback) => { listeners[name] = callback; }
+    }
+  });
+  let pushed;
+  listeners.push({ data: { json: () => ({ title: 'Prayer', url: 'https://evil.example/#/signin' }) }, waitUntil: (promise) => { pushed = promise; } });
+  await pushed;
+  assert.equal(shown.title, 'Prayer');
+  assert.equal(shown.options.data.target, '/#/notifications');
+  let clicked;
+  listeners.notificationclick({ notification: { close() {}, data: { target: '/#/prayer' } }, waitUntil: (promise) => { clicked = promise; } });
+  await clicked;
+  assert.equal(navigated, 'https://shekina.example/#/prayer');
+  assert.equal(focused, true);
+});

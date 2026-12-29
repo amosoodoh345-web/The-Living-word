@@ -13,7 +13,7 @@ For the full project report, architecture, data model, security notes, and submi
 - Editable weekly prayer meeting and Bible study reminders, plus a simple personal practice tracker
 - Daily devotional prompts, prayer intentions, Holy Spirit novena, Rosary, and Divine Mercy Chaplet guides
 - Searchable set of 75 original wisdom reflections linked to Proverbs, Ecclesiastes, and Psalms
-- Ministries directory starter and searchable song/hymn metadata catalogue
+- Ministries directory starter and Worship Centre with an in-app player and a rights-attributed hymn recording
 - Personal reflection journal, standalone daily reflection page, private testimony drafts, saved verses, and recent reading history
 - St Paul preaching artwork in the Bible, seminar, and daily reflection heroes (Wikimedia Commons, public domain)
 - Dark mode and offline app shell
@@ -28,6 +28,12 @@ The welcome page and profile provide community account access. Reading approved 
 - Seminar progress, journal entries, reading history, saved verses, reminders, growth check-ins, and private testimony drafts are stored in the current browser only.
 - Community publishing uses Supabase authentication and database migrations. New testimony and comment submissions remain pending until moderator approval; approved content is public.
 - Public release still requires an HTTPS deployment target, production configuration, review of Scripture/content licenses, and testing on supported devices and browsers.
+
+## Worship music and read-aloud
+
+- The Worship Centre currently bundles one Ogg recording at `public/music/cc0-on-the-lamb-our-souls-are-resting.ogg`. Its source item metadata lists CC0 1.0; the artist and source link are shown in the app and recorded in `src/data/verifiedMusic.js`. The catalogue also includes hymn references without recordings. It does not yet include a Nigerian gospel catalogue or other licensed artist recordings; add audio only when its distribution rights are documented.
+- Read-aloud uses the browser's built-in Web Speech API. Bible narration uses the text returned for the selected book, chapter, and translation; daily Scripture is identified as KJV. Available English voices and playback behavior depend on the user's browser and operating system. LIFEOS does not call a paid TTS provider and requires no voice API key.
+- Account-synced playlists, favourites, listening history, and community activity require the matching Supabase migrations, authentication, and verified RLS. Do not treat local UI controls as proof that remote persistence or cross-account isolation works; verify those against the confirmed target project before launch.
 ## Pages
 
 - `index.html` is the main React app. Its Bible, prayer, seminar, devotional, reminder, growth, ministry, song, testimony, journal, and saved-content views use in-app navigation.
@@ -99,34 +105,23 @@ Receive webhooks on a server endpoint using the untouched request body, verify P
 
 The reader includes a 73-book catalog and loads chapters on demand from bible-api.com when a passage is not bundled locally. Supported selections are KJV, WEB, and BBE. Each selected translation is requested and cached separately; if the source does not return that version, the reader shows an error instead of substituting KJV. An internet connection is required the first time a chapter is opened; offline availability grows as chapters are read. Translation and source availability can vary by passage.
 
-## Supabase community setup
+## Supabase setup
 
-The testimony page supports a Supabase-backed community feed, reviewed submissions, moderated comments, and reports. The repository contains five ordered SQL migrations. Their presence does not prove they have been applied to the configured Supabase project; verify the live project before enabling community features. `.env.local` is ignored by Git; keep project configuration local and never commit privileged credentials.
+The repository contains 15 ordered Supabase migrations for testimonies, moderation, prayer, worship, community, learning, notifications, payments, AI, administration, private product storage, and account-owned personal libraries. Migration files are source code; their presence does not show that they have been applied to a remote project. Inspect the target project and back it up before applying migrations. Never apply the new personal-library or product-storage migrations to production without reviewing the target project's existing schema and storage state.
 
-1. Create a Supabase project.
-2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the project URL and browser-safe anon/publishable key. Do not put a service-role key in a `VITE_` variable or in client code.
-3. Apply all five migrations in order using the Supabase SQL Editor or Supabase CLI: `202610160001_create_testimonies.sql`, `202610160002_moderation_workflow.sql`, `202610160003_testimony_comments.sql`, `202611010004_complete_report_moderation.sql`, then `202611060005_admin_settings.sql`.
-4. Configure Supabase Auth email confirmation and add the local and production app URLs to the Auth redirect allowlist. Create and confirm the account that will be the first moderator.
-5. In the Supabase SQL Editor, replace the placeholder email and grant that confirmed account moderator access. Run this only as a trusted project owner:
+Configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local development and hosting environments. Set `VITE_SITE_URL` to the deployed HTTPS origin in hosting environments so confirmation and password-reset emails do not redirect to localhost or a preview URL. The browser uses only the public anon/publishable key. Never put a service-role key in a `VITE_` variable, client code, or committed files.
 
-	```sql
-	insert into public.moderators (user_id)
-	select id from auth.users where email = 'MODERATOR_EMAIL'
-	on conflict (user_id) do nothing;
-	```
+Apply every file in `supabase/migrations/` in filename order. Then deploy the Edge Functions from `supabase/functions/` and configure their server-side secrets in Supabase. Follow `supabase/ADMIN_PLATFORM_SETUP.md` for the administrator bootstrap and `supabase/functions/paystack-webhook/README.md` for payment setup. The paid-products bucket is private; paid files are delivered by the entitlement-checking `download-product` function using short-lived signed URLs.
 
-6. Sign in with the moderator account. The testimony page contains the pending-story, comment, and report moderation queues. The admin dashboard provides testimony, comment, report, and administrator settings management. Database RLS policies are the security boundary, not the visibility of UI controls.
-7. Set the same two public client variables in the hosting provider's build environment, then rebuild and deploy the app over HTTPS.
+Configure the Supabase Auth Site URL and redirect allowlist for the deployed app origin, including the `?auth=confirmed` and `?auth=recovery` callback query values. Localhost redirects work only on the computer running the local server and must not be used from a phone. Email confirmation and password-reset delivery depend on the project's Auth and email settings. Do not enable live payments until provider approval, secrets, webhooks, legal review, and production verification are complete.
 
-For account confirmation and password recovery, configure the Supabase Auth Site URL and allow the app's local and deployed URLs with `?auth=confirmed` and `?auth=recovery` in the redirect allowlist. Successful sign-in and account creation with an immediate session open the LIFEOS home dashboard. If Supabase requires email confirmation, users must confirm before signing in, but can explore the app without an account. Email confirmation and password-reset delivery depend on the project's Auth and email settings. Signed-in users can save or clear a preferred greeting name in Profile; it is stored separately from their account name and email in Supabase user metadata. Guests and accounts without a preferred name see the default greeting. Personal journal, reading history, and saved verses remain local to the device.
+Guests keep personal library data on their device. Signed-in accounts sync saved verses, reading history, journal entries, seminar progress, private testimony drafts, reminders, growth activity, and prayer focus to `public.user_personal_libraries`, protected by owner-only RLS. Importing existing guest data is an explicit Profile action. Until its migration is applied, the app keeps an account-scoped local cache and reports that cloud sync is pending.
 
-The dashboard settings table stores the application name and moderation/notification preferences for authorized moderators. Those values do not currently change public branding, moderation behavior, or deliver notifications; community submissions continue to require approval. Configure and test the corresponding server-side behavior before relying on these preferences.
-
-The frontend must never use a Supabase service-role key. RLS is required even when the UI hides an action. The testimony page currently includes account creation and sign-in controls; actual registration availability also depends on Supabase Auth settings. Review privacy/retention terms, moderation response times, abuse handling, and account-recovery procedures before public release.
+All data access must remain protected by database RLS and server-side authorization; hiding a UI action is not a security boundary. Verify the live schema, applied migrations, Auth settings, policies, Edge Functions, storage access, and cross-account isolation before public release.
 
 ## Vercel deployment
 
-Create or import the existing repository as a Vite project in Vercel. Use `npm run build` as the build command and `dist` as the output directory. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the Vercel project's environment settings for the intended deployment environments, then deploy over HTTPS. Do not copy `.env.local` into the repository or use a service-role key in frontend configuration. The repository does not contain evidence that a Vercel deployment has been completed.
+Create or import the existing repository as a Vite project in Vercel. Use `npm run build` as the build command and `dist` as the output directory. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_SITE_URL` (the final HTTPS origin) in the Vercel project's environment settings for the intended deployment environments, then deploy over HTTPS. Do not copy `.env.local` into the repository or use a service-role key in frontend configuration. The repository does not contain evidence that a Vercel deployment has been completed.
 
 ## Git workflow
 

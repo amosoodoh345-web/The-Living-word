@@ -1,0 +1,31 @@
+[functions.dispatch-notifications]
+# The handler authenticates every request with NOTIFICATION_CRON_SECRET.
+verify_jwt = false
+
+[functions.initialize-checkout]
+verify_jwt = true
+
+[functions.verify-checkout]
+verify_jwt = true
+
+[functions.cancel-subscription]
+verify_jwt = true
+
+[functions.download-product]
+verify_jwt = true
+
+[functions.refund-payment]
+verify_jwt = true
+
+[functions.track-engagement]
+verify_jwt = true
+
+[functions.ai-assistant]
+verify_jwt = true
+
+[functions.admin-platform]
+verify_jwt = true
+
+[functions.paystack-webhook]
+# Paystack has no user JWT; the handler verifies the signed raw webhook body.
+verify_jwt = false

@@ -863,3 +863,4 @@ body[data-theme] .bottom-nav {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+.brand-mark-image,.lifeos-site-mark-image{display:block;width:38px;height:38px;object-fit:contain;border-radius:8px}.lifeos-site-mark-image{width:30px;height:30px}.brand-wrap:has(.brand-mark-image) .brand-mark,.lifeos-site-brand:has(.lifeos-site-mark-image) .lifeos-site-mark{display:none}

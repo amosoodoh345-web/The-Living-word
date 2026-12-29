@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BIBLE_BOOKS,
   defaultPrayerFocuses,
@@ -8,26 +8,30 @@ import {
 } from './data/bibleLibrary';
 import { ENCOURAGEMENTS, ENCOURAGEMENT_THEMES } from './data/encouragementLibrary';
 import { SITE_NAVIGATION } from './siteNavigation';
-import {
-  DevotionalPage,
-  ExplorePage,
-  MinistriesPage,
-  NovenaPage,
-  PrayerGuidePage,
-  PrayerPage,
-  SeminarPage,
-  SongsPage,
-  TestimoniesPage,
-  WisdomReadingsPage
-} from './LifeOSPages';
-import AdminAccess from './AdminAccess';
-import HomeDashboard from './HomeDashboard';
-import LandingPage from './LandingPage';
-import AuthPage from './AuthPage';
 import { Icon } from './Icons';
-import ProfilePage from './ProfilePage';
-import RemindersPage from './RemindersPage';
-import SpiritualGrowthPage from './SpiritualGrowthPage';
+import SpeechControls from './SpeechControls';
+const AdminAccess = lazy(() => import('./AdminAccess'));
+const HomeDashboard = lazy(() => import('./HomeDashboard'));
+const PrayerCentrePage = lazy(() => import('./PrayerCentrePage'));
+const WorshipCentrePage = lazy(() => import('./WorshipCentrePage'));
+const CommunityPage = lazy(() => import('./CommunityPage'));
+const LearningCentrePage = lazy(() => import('./LearningCentrePage'));
+const OfflineCentrePage = lazy(() => import('./OfflineCentrePage'));
+const LandingPage = lazy(() => import('./LandingPage'));
+const AuthPage = lazy(() => import('./AuthPage'));
+const ProfilePage = lazy(() => import('./ProfilePage'));
+const SpiritualGrowthPage = lazy(() => import('./SpiritualGrowthPage'));
+const DevotionalPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.DevotionalPage })));
+const ExplorePage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.ExplorePage })));
+const MinistriesPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.MinistriesPage })));
+const NovenaPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.NovenaPage })));
+const PrayerGuidePage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.PrayerGuidePage })));
+const SeminarPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.SeminarPage })));
+const TestimoniesPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.TestimoniesPage })));
+const WisdomReadingsPage = lazy(() => import('./LifeOSPages').then((module) => ({ default: module.WisdomReadingsPage })));
+const NotificationsPage = lazy(() => import('./NotificationsPage'));
+const MonetizationPage = lazy(() => import('./MonetizationPage'));
+const AISpiritualAssistantPage = lazy(() => import('./AISpiritualAssistantPage'));
 import {
   DEFAULT_REMINDERS,
   getDueReminders,
@@ -40,7 +44,9 @@ import { SEMINAR_SESSIONS } from './data/lifeosContent';
 import { PUBLIC_PAGES } from './data/publicNavigation';
 import { supabase } from './lib/supabase';
 import { confirmationDestination } from './lib/authNavigation';
+import { pageFromLocation as resolvePageFromLocation } from './lib/appLocation';
 import { savePreferredName } from './lib/preferredName';
+import { loadPersonalLibrary, mergePersonalLibraries, normalizePersonalLibrary, readPersonalLibrary, savePersonalLibrary } from './lib/personalLibrary';
 
 const translations = [
   { id: 'kjv', label: 'KJV', fullName: 'King James Version (with Apocrypha)' },
@@ -71,9 +77,9 @@ const navItems = [
 // Pages opened from the dashboard keep their parent tab highlighted.
 const navGroups = {
   bible: ['bible', 'wisdom', 'encouragement'],
-  explore: ['explore', 'seminar', 'devotional', 'ministries', 'songs', 'testimonies'],
+  explore: ['explore', 'seminar', 'devotional', 'ministries', 'songs', 'testimonies', 'community', 'learning', 'ai'],
   prayer: ['prayer', 'novena', 'rosary', 'chaplet', 'journal'],
-  profile: ['profile', 'reminders', 'growth', 'saved']
+  profile: ['profile', 'reminders', 'notifications', 'membership', 'growth', 'saved']
 };
 
 const isNavItemActive = (itemId, currentPage) => (navGroups[itemId] || [itemId]).includes(currentPage);
@@ -91,10 +97,11 @@ function BottomNavigation({ page, onNavigate }) {
   );
 }
 
-function SiteNavigation({ page }) {
+function SiteNavigation({ page, platformSettings }) {
   return (
     <nav className="lifeos-site-nav" aria-label="The Living Word pages">
       <a className="lifeos-site-brand" href="./index.html">
+        {platformSettings?.logo_url && <img className="lifeos-site-mark-image" src={platformSettings.logo_url} alt="" />}
         <span className="lifeos-site-mark" aria-hidden="true">✦</span><span>The Living Word</span>
       </a>
       <div className="lifeos-site-nav-links">
@@ -118,22 +125,10 @@ const readStored = (key, fallback) => {
 const AUTH_PAGES = ['signin', 'signup', 'forgot', 'reset'];
 const ROUTABLE_PAGES = ['welcome', 'admin', ...AUTH_PAGES, ...PUBLIC_PAGES.map(({ page }) => page)];
 function pageFromLocation() {
-  const callback = new URLSearchParams(window.location.search).get('auth');
-  if (callback === 'recovery') return 'reset';
-  if (callback === 'confirmed') return 'signin';
-  const hashPage = window.location.hash
-    .slice(1)
-    .replace(/^\/+/, '')
-    .trim();
-
-  if (ROUTABLE_PAGES.includes(hashPage)) {
-    return hashPage;
-  }
-
-  return new URLSearchParams(window.location.search).get('view') === 'testimonies'
-    ? 'testimonies'
-    : 'welcome';
+  return resolvePageFromLocation(window.location, ROUTABLE_PAGES);
 }
+
+const personalLibraryCacheKey = (userId) => `lifeos-personal-library:${encodeURIComponent(userId)}`;
 
 function LifeOSApp() {
   const [page, setPage] = useState(pageFromLocation);
@@ -141,8 +136,16 @@ function LifeOSApp() {
   const [authCallback] = useState(() => new URLSearchParams(window.location.search).get('auth'));
   const isAuthCallback = ['recovery', 'confirmed'].includes(authCallback);
   const [session, setSession] = useState(null);
+  const [aiInitialRequest, setAiInitialRequest] = useState(null);
+  const [platformSettings, setPlatformSettings] = useState(null);
   const [authReady, setAuthReady] = useState(!supabase);
   const [sessionError, setSessionError] = useState('');
+  const [personalLibraryReady, setPersonalLibraryReady] = useState(false);
+  const [personalLibraryOwner, setPersonalLibraryOwner] = useState(undefined);
+  const [personalLibraryStatus, setPersonalLibraryStatus] = useState('loading');
+  const personalLibraryIdentityRef = useRef(undefined);
+  const personalLibrarySnapshotRef = useRef('');
+  const personalLibrarySaveQueueRef = useRef(Promise.resolve());
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -172,6 +175,29 @@ function LifeOSApp() {
       subscription.unsubscribe();
     };
   }, [authCallback]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let active = true;
+    supabase.rpc('public_platform_settings').then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        console.error('Public platform settings could not be loaded.', error.message);
+        return;
+      }
+      if (!data) return;
+      setPlatformSettings(data);
+      if (data.app_name) document.title = data.app_name;
+      if (data.app_icon_url) {
+        let icon = document.querySelector('link[rel="icon"]');
+        if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+        icon.href = data.app_icon_url;
+      }
+    }).catch((error) => {
+      if (active) console.error('Public platform settings request failed.', error);
+    });
+    return () => { active = false; };
+  }, []);
 
   // Mirror the in-app page in the URL hash so the browser and Android back buttons work.
   useEffect(() => {
@@ -219,7 +245,6 @@ function LifeOSApp() {
   const [chapterError, setChapterError] = useState('');
   const [chapterSource, setChapterSource] = useState('bundled');
   const [fontSize, setFontSize] = useState(18);
-  const [isSpeaking, setIsSpeaking] = useState(false);
   const [readingMode, setReadingMode] = useState('continuous');
   const [favourites, setFavourites] = useState(() => readStored(storageKeys.favorites, []));
   const [history, setHistory] = useState(() => readStored(storageKeys.history, []));
@@ -244,6 +269,103 @@ function LifeOSApp() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [notice, setNotice] = useState('');
   const [pendingSessionId, setPendingSessionId] = useState(null);
+
+  const currentUserId = session?.user?.id || null;
+  const personalLibraryStorageLabel = currentUserId
+    ? (personalLibraryStatus === 'synced' ? 'Private · synced to your account' : 'Private · account sync pending')
+    : 'Private · stored on this device';
+  const personalLibrary = useMemo(() => normalizePersonalLibrary({
+    favourites,
+    history,
+    journal,
+    seminarProgress,
+    testimonyDrafts,
+    reminders,
+    growthActivity,
+    prayerFocus
+  }), [favourites, history, journal, seminarProgress, testimonyDrafts, reminders, growthActivity, prayerFocus]);
+
+  useEffect(() => {
+    if (!authReady) return undefined;
+    let active = true;
+    setPersonalLibraryReady(false);
+
+    const hydrate = async () => {
+      let library;
+      let status;
+      if (currentUserId && supabase) {
+        try {
+          library = await loadPersonalLibrary(supabase, currentUserId);
+          status = 'synced';
+          try {
+            localStorage.setItem(personalLibraryCacheKey(currentUserId), JSON.stringify(library));
+          } catch {
+            // Account-scoped browser storage is an optional offline cache.
+          }
+        } catch {
+          const cached = readStored(personalLibraryCacheKey(currentUserId), null);
+          library = normalizePersonalLibrary(cached);
+          status = cached ? 'offline-cache' : 'needs-migration';
+        }
+      } else {
+        library = readPersonalLibrary(readStored, storageKeys, DEFAULT_REMINDERS);
+        status = 'device';
+      }
+
+      if (!active) return;
+      personalLibraryIdentityRef.current = currentUserId;
+      setPersonalLibraryOwner(currentUserId);
+      personalLibrarySnapshotRef.current = JSON.stringify(library);
+      setFavourites(library.favourites);
+      setHistory(library.history);
+      setJournal(library.journal);
+      setSeminarProgress(library.seminarProgress);
+      setTestimonyDrafts(library.testimonyDrafts);
+      setReminders(normalizeReminders(library.reminders));
+      setGrowthActivity(library.growthActivity);
+      setPrayerFocus(library.prayerFocus ?? defaultPrayerFocuses[0]);
+      setPersonalLibraryStatus(status);
+      setPersonalLibraryReady(true);
+    };
+
+    void hydrate();
+    return () => { active = false; };
+  }, [authReady, currentUserId]);
+
+  useEffect(() => {
+    if (!personalLibraryReady || personalLibraryIdentityRef.current !== currentUserId) return undefined;
+    const snapshot = JSON.stringify(personalLibrary);
+    if (snapshot === personalLibrarySnapshotRef.current) return undefined;
+
+    if (!currentUserId || !supabase) {
+      personalLibrarySnapshotRef.current = snapshot;
+      setPersonalLibraryStatus('device');
+      return undefined;
+    }
+
+    try {
+      localStorage.setItem(personalLibraryCacheKey(currentUserId), snapshot);
+    } catch {
+      // The account-scoped cache is optional; Supabase remains the source of truth.
+    }
+
+    const timer = window.setTimeout(() => {
+      setPersonalLibraryStatus('syncing');
+      const queuedSave = personalLibrarySaveQueueRef.current
+        .catch(() => undefined)
+        .then(() => savePersonalLibrary(supabase, currentUserId, personalLibrary));
+      personalLibrarySaveQueueRef.current = queuedSave;
+      queuedSave.then(() => {
+        if (personalLibraryIdentityRef.current !== currentUserId) return;
+        personalLibrarySnapshotRef.current = snapshot;
+        setPersonalLibraryStatus('synced');
+      }).catch(() => {
+        if (personalLibraryIdentityRef.current === currentUserId) setPersonalLibraryStatus('offline-cache');
+      });
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [personalLibraryReady, currentUserId, personalLibrary]);
 
   const currentBookInfo = useMemo(() => getBookInfo(selectedBook), [selectedBook]);
   const totalChapters = useMemo(() => getBookChapterCount(selectedBook), [selectedBook]);
@@ -313,11 +435,10 @@ function LifeOSApp() {
     };
   }, [selectedBook, selectedChapter, activeTranslation]);
 
-  // Cancel speech on chapter or page change
+  // Stop a reading when its passage or screen changes.
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
-      setIsSpeaking(false);
     }
   }, [selectedBook, selectedChapter, selectedVerse, page]);
 
@@ -327,28 +448,34 @@ function LifeOSApp() {
   }, [theme]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.favorites, JSON.stringify(favourites));
-  }, [favourites]);
+  }, [favourites, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.history, JSON.stringify(history));
-  }, [history]);
+  }, [history, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.journal, JSON.stringify(journal));
-  }, [journal]);
+  }, [journal, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.seminarProgress, JSON.stringify(seminarProgress));
-  }, [seminarProgress]);
+  }, [seminarProgress, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.testimonyDrafts, JSON.stringify(testimonyDrafts));
-  }, [testimonyDrafts]);
+  }, [testimonyDrafts, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.prayer, JSON.stringify(prayerFocus));
-  }, [prayerFocus]);
+  }, [prayerFocus, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -361,12 +488,14 @@ function LifeOSApp() {
   }, [page, pendingSessionId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.reminders, JSON.stringify(reminders));
-  }, [reminders]);
+  }, [reminders, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
+    if (!personalLibraryReady || personalLibraryOwner !== currentUserId || currentUserId) return;
     localStorage.setItem(storageKeys.growthActivity, JSON.stringify(growthActivity));
-  }, [growthActivity]);
+  }, [growthActivity, personalLibraryReady, personalLibraryOwner, currentUserId]);
 
   useEffect(() => {
     const checkReminders = () => {
@@ -559,31 +688,6 @@ function LifeOSApp() {
     setPage('journal');
   };
 
-  const toggleAudio = (textToRead) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setNotice('Speech audio is not supported in this browser.');
-      return;
-    }
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-    const text = textToRead || (currentVerseData ? currentVerseData.text : '');
-    if (!text) return;
-    if (currentVerseData) {
-      setReadingIntent({ book: selectedBook, chapter: selectedChapter, verse: currentVerseData.verse });
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.92;
-    utterance.pitch = 1.0;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-  };
-
   const sendVerseToJournal = (v) => {
     const target = v || currentVerseData;
     if (!target) return;
@@ -618,8 +722,54 @@ function LifeOSApp() {
     setInstallPrompt(null);
   };
 
+  const importDeviceLibrary = async () => {
+    if (!currentUserId || !supabase) throw new Error('Sign in and connect Supabase before importing this device data.');
+    const deviceLibrary = readPersonalLibrary(readStored, storageKeys, DEFAULT_REMINDERS);
+    const merged = mergePersonalLibraries(personalLibrary, deviceLibrary);
+    await savePersonalLibrary(supabase, currentUserId, merged);
+    try {
+      localStorage.setItem(personalLibraryCacheKey(currentUserId), JSON.stringify(merged));
+    } catch {
+      // The server copy succeeded; a local account cache is not required.
+    }
+    personalLibrarySnapshotRef.current = JSON.stringify(merged);
+    setFavourites(merged.favourites);
+    setHistory(merged.history);
+    setJournal(merged.journal);
+    setSeminarProgress(merged.seminarProgress);
+    setTestimonyDrafts(merged.testimonyDrafts);
+    setReminders(normalizeReminders(merged.reminders));
+    setGrowthActivity(merged.growthActivity);
+    setPrayerFocus(merged.prayerFocus ?? defaultPrayerFocuses[0]);
+    setPersonalLibraryStatus('synced');
+    setNotice('This device’s personal data was merged into your account library.');
+  };
+
+  const retryPersonalLibrarySync = async () => {
+    if (!currentUserId || !supabase) throw new Error('Sign in and connect Supabase before syncing your library.');
+    await savePersonalLibrary(supabase, currentUserId, personalLibrary);
+    const snapshot = JSON.stringify(personalLibrary);
+    personalLibrarySnapshotRef.current = snapshot;
+    try {
+      localStorage.setItem(personalLibraryCacheKey(currentUserId), snapshot);
+    } catch {
+      // The server copy succeeded; a local account cache is not required.
+    }
+    setPersonalLibraryStatus('synced');
+  };
+
   const requestReminderPermission = async () => {
     try {
+      if (!('Notification' in window)) {
+        setNotificationPermission('unsupported');
+        setNotice('This browser does not support notifications.');
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        setNotificationPermission('denied');
+        setNotice('Notifications are blocked in browser settings. SHEKINA will not ask again.');
+        return;
+      }
       const permission = await Notification.requestPermission();
       setNotificationPermission(permission);
       if (permission !== 'granted') {
@@ -691,6 +841,13 @@ function LifeOSApp() {
     if (page === 'admin') {
       return <AdminAccess />;
     }
+    if (platformSettings?.maintenance_mode) {
+      return <main className="content-page"><section className="page-intro"><p className="eyebrow">SHEKINA PLATFORM</p><h2>We’ll be back soon.</h2><p>Platform maintenance is in progress. Please return shortly.</p>{platformSettings.support_url&&<a className="primary-btn" href={platformSettings.support_url}>Contact support</a>}</section></main>;
+    }
+    const featureKey = ({ prayer:'prayer', songs:'worship', community:'community', learning:'learning', ai:'ai', offline:'offline', notifications:'notifications' })[page];
+    if (featureKey && platformSettings?.feature_flags?.[featureKey] === false) {
+      return <main className="content-page"><section className="page-intro"><p className="eyebrow">TEMPORARILY UNAVAILABLE</p><h2>This section is taking a short rest.</h2><p>The SHEKINA team has temporarily paused this feature. Please try again later.</p></section></main>;
+    }
     if (page === 'profile') {
       return (
         <ProfilePage
@@ -722,20 +879,16 @@ function LifeOSApp() {
             seminarComplete,
             seminarTotal: SEMINAR_SESSIONS.length
           }}
+          personalLibraryStatus={personalLibraryStatus}
+          onImportDeviceLibrary={importDeviceLibrary}
+          onRetryPersonalLibrarySync={retryPersonalLibrarySync}
           onNavigate={setPage}
         />
       );
     }
 
     if (page === 'reminders') {
-      return (
-        <RemindersPage
-          reminders={reminders}
-          onChange={setReminders}
-          permission={notificationPermission}
-          onRequestPermission={requestReminderPermission}
-        />
-      );
+      return <Suspense fallback={<main className="content-page"><p>Opening notification centre…</p></main>}><NotificationsPage key={page} session={session} initialTab="reminders" permission={notificationPermission} /></Suspense>;
     }
 
     if (page === 'growth') {
@@ -951,11 +1104,13 @@ function LifeOSApp() {
                     disabled={!currentVerseData}
                     onClick={() => copyVerse(currentVerseData)}
                   >📋 Copy</button>
-                  <button
-                    className="secondary-btn small"
-                    disabled={!currentVerseData}
-                    onClick={() => toggleAudio(currentVerseData ? currentVerseData.text : '')}
-                  >{isSpeaking ? '◼ Stop Audio' : '🔊 Listen'}</button>
+                  <button className="secondary-btn small" disabled={!currentVerseData} onClick={() => { const reference = `${selectedBook} ${selectedChapter}:${currentVerseData.verse}`; setAiInitialRequest({ mode: 'verse', prompt: `Please explain ${reference} in its context and suggest a reflection question.`, scriptureContext: `${reference} (${activeTranslation.toUpperCase()}): ${currentVerseData.text}` }); setPage('ai'); }}>Ask SHEKINA AI</button>
+                  <SpeechControls
+                    text={currentVerseData?.text || ''}
+                    label={`${selectedBook} ${selectedChapter}:${currentVerseData?.verse || ''} (${activeTranslation.toUpperCase()})`}
+                    onStart={() => currentVerseData && setReadingIntent({ book: selectedBook, chapter: selectedChapter, verse: currentVerseData.verse })}
+                    compact
+                  />
                   <button
                     className="secondary-btn small"
                     disabled={!currentVerseData}
@@ -972,16 +1127,12 @@ function LifeOSApp() {
                   </div>
                   <div className="panel-heading-actions">
                     <span className="subtle-label">{chapterVerses.length} total verses</span>
-                    <button
-                      className="secondary-btn small audio-chapter-btn"
-                      disabled={isLoadingVerses || chapterVerses.length === 0}
-                      onClick={() => {
-                        const fullText = chapterVerses.map(v => `${v.verse}. ${v.text}`).join(' ');
-                        toggleAudio(fullText);
-                      }}
-                    >
-                      {isSpeaking ? '◼ Stop' : '🔊 Read chapter'}
-                    </button>
+                    <SpeechControls
+                      text={chapterVerses.map((verse) => `${verse.verse}. ${verse.text}`).join(' ')}
+                      label={`${selectedBook} ${selectedChapter} (${activeTranslation.toUpperCase()})`}
+                      language="en-US"
+                      compact
+                    />
                   </div>
                 </div>
 
@@ -1151,7 +1302,7 @@ function LifeOSApp() {
 
     if (page === 'wisdom') return <WisdomReadingsPage onOpenBible={openScriptureReference} />;
     if (page === 'ministries') return <MinistriesPage onNavigate={setPage} />;
-    if (page === 'songs') return <SongsPage />;
+    if (page === 'songs') return <WorshipCentrePage session={session} />;
     if (page === 'novena') return <NovenaPage />;
     if (page === 'rosary' || page === 'chaplet') return <PrayerGuidePage kind={page} key={page} />;
 
@@ -1159,9 +1310,17 @@ function LifeOSApp() {
       return <TestimoniesPage session={session} onNavigate={setPage} reports={testimonyDrafts} onAdd={addTestimonyDraft} onDelete={(id) => setTestimonyDrafts((previous) => previous.filter((draft) => draft.id !== id))} initialExperience={sharedExperience} onPrefillConsumed={setSharedExperience} />;
     }
 
+    if (page === 'community') return <CommunityPage session={session} />;
+    if (page === 'learning') return <LearningCentrePage session={session} onAskAI={(lesson) => { setAiInitialRequest({ mode: 'learning', prompt: `Help me understand this lesson and make a few revision questions: ${lesson.title}`, lessonId: lesson.id }); setPage('ai'); }} />;
+    if (page === 'ai') return <Suspense fallback={<main className="content-page"><p>Opening SHEKINA AI…</p></main>}><AISpiritualAssistantPage key={session?.user?.id || 'guest'} session={session} initialRequest={aiInitialRequest} onClearInitialRequest={() => setAiInitialRequest(null)} onOpenBible={openScriptureReference} /></Suspense>;
+    if (page === 'notifications') return <Suspense fallback={<main className="content-page"><p>Opening notification centre…</p></main>}><NotificationsPage key={page} session={session} permission={notificationPermission} /></Suspense>;
+    if (page === 'membership') return <Suspense fallback={<main className="content-page"><p>Opening membership…</p></main>}><MonetizationPage key={page} session={session} /></Suspense>;
+    if (page === 'offline') return <OfflineCentrePage session={session} onOpenBible={(book, chapter, translation) => { setSelectedBook(book); setSelectedChapter(chapter); setActiveTranslation(translation); setChapterVerses([]); setPage('bible'); }} />;
+
     if (page === 'prayer') {
       return (
-        <PrayerPage
+        <PrayerCentrePage
+          session={session}
           prayerFocus={prayerFocus}
           setPrayerFocus={setPrayerFocus}
           defaultPrayerFocuses={defaultPrayerFocuses}
@@ -1194,12 +1353,12 @@ function LifeOSApp() {
               <h3>Begin where you are.</h3>
               <p>There is no need to find perfect words. Start with what is present: a hope, a question, a thank-you, or a prayer.</p>
               <div className="reflection-margin-rule" />
-              <p className="reflection-margin-note">A private practice · saved on this device</p>
+              <p className="reflection-margin-note">A private practice · {currentUserId ? 'synced with your account' : 'saved on this device'}</p>
             </aside>
             <form className="reflection-writing-panel" onSubmit={saveJournalEntry}>
               <label htmlFor="journal-entry">What would you like to remember?</label>
               <textarea id="journal-entry" value={journalText} onChange={(event) => setJournalText(event.target.value)} placeholder="Today, I am thankful for…&#10;&#10;A word or moment I want to carry with me…&#10;&#10;My prayer…" rows="12" />
-              <div className="journal-form-footer"><span className="subtle-label">Private · stored on this device</span><button className="primary-btn" type="submit">Save this page</button></div>
+              <div className="journal-form-footer"><span className="subtle-label">{personalLibraryStorageLabel}</span><button className="primary-btn" type="submit">Save this page</button></div>
             </form>
           </div>
           <section className="journal-entries reflection-saved-pages">
@@ -1221,7 +1380,7 @@ function LifeOSApp() {
           <section className="page-intro">
             <p className="eyebrow">Keep close what speaks to you</p>
             <h2>Saved verses & recent reads</h2>
-            <p>Your saved passages and reading history are stored privately in this browser.</p>
+            <p>Your saved passages and reading history are private to you. {currentUserId ? 'They sync to your account when Supabase is available.' : 'They are stored on this device until you sign in.'}</p>
           </section>
           <section className="saved-section panel">
             <div className="section-heading"><div><p className="mini-label">Your collection</p><h3>Saved verses</h3></div><span className="subtle-label">{favourites.length} saved</span></div>
@@ -1264,21 +1423,26 @@ function LifeOSApp() {
     return <main className="account-page"><p role="status">Checking your session...</p></main>;
   }
 
+  if (!personalLibraryReady || personalLibraryOwner !== currentUserId) {
+    return <main className="account-page"><p role="status">Opening your personal library…</p></main>;
+  }
+
   if (AUTH_PAGES.includes(page)) {
-    return <AuthPage key={page} mode={page} session={session} onNavigate={setPage} />;
+    return <Suspense fallback={<main className="account-page"><p role="status">Opening account…</p></main>}><AuthPage key={page} mode={page} session={session} onNavigate={setPage} /></Suspense>;
   }
 
   if (page === 'welcome') {
-    return <><LandingPage onNavigate={setPage} onOpenScripture={openScriptureReference} session={session} /><BottomNavigation page={page} onNavigate={setPage} /></>;
+    return <Suspense fallback={<main className="content-page"><p role="status">Opening LIFEOS…</p></main>}><><LandingPage onNavigate={setPage} onOpenScripture={openScriptureReference} session={session} /><BottomNavigation page={page} onNavigate={setPage} /></></Suspense>;
   }
 
   return (
     <div className={page === 'home' ? 'app-shell is-home' : 'app-shell'}>
-      <SiteNavigation page={page} />
+      <SiteNavigation page={page} platformSettings={platformSettings} />
       <header className="topbar">
-        <button className="brand-wrap" onClick={() => setPage('home')} aria-label="Life in the Spirit home">
+        <button className="brand-wrap" onClick={() => setPage('home')} aria-label="SHEKINA home">
+          {platformSettings?.logo_url && <img className="brand-mark-image" src={platformSettings.logo_url} alt="" />}
           <span className="brand-mark">✦</span>
-          <span className="brand-name"><span className="brand-eyebrow">The Living Word</span><strong>Life in the Spirit</strong></span>
+          <span className="brand-name"><span className="brand-eyebrow">The Living Word</span><strong>{platformSettings?.app_name||'SHEKINA'}</strong></span>
         </button>
         <nav className="top-navigation" aria-label="Main navigation">
           {navItems.map((item) => (
@@ -1300,7 +1464,9 @@ function LifeOSApp() {
         </div>
       </header>
       {notice && <div className="app-notice" role="status"><span>{notice}</span><button onClick={() => setNotice('')} aria-label="Dismiss">×</button></div>}
-      {renderPage()}
+      <Suspense fallback={<main className="content-page"><p role="status">Opening this section…</p></main>}>
+        {renderPage()}
+      </Suspense>
       <BottomNavigation page={page} onNavigate={(destination) => { setMobileMenuOpen(false); setPage(destination); setNotice(''); }} />
     </div>
   );

@@ -15,12 +15,14 @@ import { CHAPLET_PRAYER_SETS, PRAYER_LABELS, PRAYER_TEXTS, ROSARY_MYSTERY_REFERE
 import { WISDOM_BOOKS, WISDOM_READINGS } from './data/wisdomReadings';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { getDailyDevotionalIndex } from './lib/dailyDevotional';
+import SpeechControls from './SpeechControls';
 
 export const todayIndex = (date = new Date()) => getDailyDevotionalIndex(DEVOTIONALS.length, date);
 
 export function ExplorePage({ onNavigate }) {
   const destinations = [
     ['seminar', 'Life in the Spirit Seminar', 'Seven sessions with a Scripture reference and reflection question.'],
+    ['learning', 'Learning Centre', 'Enrol in the existing seminar and browse authorised courses and teachings.'],
     ['devotional', 'Daily devotional', 'A short reading prompt, Scripture reference, and prayer.'],
     ['wisdom', '75 words of wisdom', 'Original reflection notes linked to Proverbs, Ecclesiastes, and Psalms.'],
     ['prayer', 'Prayer library', 'Daily prayer, prayer to the Holy Spirit, and guided devotions.'],
@@ -80,6 +82,7 @@ export function SeminarPage({ progress, onToggle }) {
               <h3>{session.title}</h3>
               <p>{session.focus}</p>
               <p className="seminar-question"><strong>Reflect:</strong> {session.question}</p>
+              <SpeechControls text={`${session.title}. ${session.scripture}. ${session.focus} Reflect: ${session.question}. ${SEMINAR_DETAILS[session.id]?.teaching?.join('. ')||''} ${SEMINAR_DETAILS[session.id]?.prayer||''} ${SEMINAR_DETAILS[session.id]?.activity||''}`} label={`seminar session ${index + 1}`} compact />
               {SEMINAR_DETAILS[session.id] && (
                 <details className="seminar-details">
                   <summary>Open full session</summary>
@@ -118,6 +121,7 @@ export function DevotionalPage({ onOpenBible, onJournal }) {
         <button className="text-button" onClick={() => onOpenBible(devotional.scripture)}>{devotional.scripture} <span aria-hidden="true">→</span></button>
         <blockquote>{devotional.reflection}</blockquote>
         <p className="devotional-prompt"><strong>Reflect:</strong> {devotional.prompt}</p>
+        <SpeechControls text={`${devotional.title}. ${devotional.reflection} Reflect: ${devotional.prompt}`} label={`${devotional.title} devotional`} />
         <p className="devotional-original-note">Reflection text is original and is not a Bible quotation or official Church teaching.</p>
         <div className="devotional-actions">
           <button className="primary-btn small" onClick={() => onJournal(devotional)}>Write a reflection</button>

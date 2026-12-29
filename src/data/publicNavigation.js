@@ -3,6 +3,11 @@ export const PUBLIC_PAGES = [
   { page: 'bible', label: 'Bible' },
   { page: 'explore', label: 'Explore' },
   { page: 'seminar', label: 'Life in the Spirit Seminar' },
+  { page: 'learning', label: 'Learning Centre' },
+  { page: 'ai', label: 'SHEKINA AI' },
+  { page: 'notifications', label: 'Notifications' },
+  { page: 'membership', label: 'Membership & marketplace' },
+  { page: 'offline', label: 'Offline Centre' },
   { page: 'devotional', label: 'Daily Devotional' },
   { page: 'wisdom', label: 'Wisdom' },
   { page: 'ministries', label: 'Ministries' },
@@ -17,5 +22,6 @@ export const PUBLIC_PAGES = [
   { page: 'profile', label: 'Profile' },
   { page: 'reminders', label: 'Reminders' },
   { page: 'growth', label: 'Spiritual Growth' },
+  { page: 'community', label: 'Community' },
   { page: 'encouragement', label: 'Encouragement' }
 ];

@@ -30,12 +30,15 @@ export default function AdminAccess() {
         return;
       }
 
-      const { data, error } = await supabase.rpc('is_moderator');
+      const [roleCheck, legacyCheck] = await Promise.all([
+        supabase.rpc('has_admin_permission', { permission_name: 'platform.view' }),
+        supabase.rpc('is_moderator'),
+      ]);
 
       if (!active) return;
 
-      if (error || data !== true) {
-        setMessage(error ? 'Unable to verify administrator access. Check your connection and try again.' : 'Access denied. This account is not an administrator.');
+      if (roleCheck.data !== true && legacyCheck.data !== true) {
+        setMessage(roleCheck.error && legacyCheck.error ? 'Unable to verify administrator access. Check your connection and apply the administrator migration.' : 'Access denied. This account is not an administrator.');
         setChecking(false);
         return;
       }
@@ -169,7 +172,7 @@ export default function AdminAccess() {
         Sign out
       </button>
 
-      <AdminDashboard />
+      <AdminDashboard session={session} />
     </>
   );
 }

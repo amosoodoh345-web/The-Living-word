@@ -8,12 +8,15 @@ import { formatCountdown, getNextReminder } from './lib/reminders';
 import { SITE_NAVIGATION } from './siteNavigation';
 import { PUBLIC_PAGES } from './data/publicNavigation';
 import { homeGreeting } from './lib/preferredName';
+import SpeechControls from './SpeechControls';
 
 const DAY_MS = 86400000;
 
 const FEATURES = [
   { id: 'bible', icon: 'book', title: 'Bible Reading', text: 'Read Scripture in KJV, WEB or BBE and keep your place as you go.', actions: [{ label: 'Open the Bible', page: 'bible' }] },
   { id: 'seminar', icon: 'learn', title: 'Life in the Spirit Seminar', text: 'Seven guided sessions to open your heart to the Holy Spirit.', actions: [{ label: 'Start learning', page: 'seminar' }] },
+  { id: 'learning', icon: 'learn', title: 'Learning Centre', text: 'Continue authorised courses, track your lessons, and explore Scripture-led teaching.', actions: [{ label: 'Explore courses', page: 'learning' }] },
+  { id: 'ai', icon: 'learn', title: 'SHEKINA AI', text: 'Ask Bible questions, explore a verse, prepare a study or get help with an authorised lesson.', actions: [{ label: 'Ask SHEKINA AI', page: 'ai' }] },
   { id: 'devotional', icon: 'heart', title: 'Daily Devotionals', text: 'A short reflection and prayer to begin each day with God.', actions: [{ label: 'Read today’s devotional', page: 'devotional' }] },
   { id: 'rosary', icon: 'prayer', title: 'Rosary and Chaplet', text: 'Pray along with guided Rosary and Divine Mercy Chaplet sequences.', actions: [{ label: 'Rosary', page: 'rosary' }, { label: 'Chaplet', page: 'chaplet' }] },
   { id: 'reflections', icon: 'journal', title: 'Spiritual Reflections', text: 'Browse devotional reflections and write in your private prayer journal.', actions: [{ label: 'Find a reflection', page: 'encouragement' }, { label: 'Journal', page: 'journal' }] },
@@ -71,7 +74,7 @@ export default function HomeDashboard({
   onNavigate,
   onOpenScripture,
   onOpenSession,
-  reminders,
+  reminders, 
   notificationPermission,
   seminarProgress,
   growthSummary,
@@ -232,6 +235,7 @@ export default function HomeDashboard({
         </p>
         {verse.status === 'loading' && <div className="dash-skeleton" aria-busy="true" aria-label="Loading today's verse"><span /><span /><span /></div>}
         {verse.status === 'ready' && <blockquote className="dash-verse">“{verse.text}”</blockquote>}
+        {verse.status === 'ready' && <SpeechControls text={verse.text} label={`${scripture.label}, King James Version`} />}
         {verse.status === 'error' && (
           <p className="dash-verse-fallback">Today’s verse text could not be loaded. Open the Bible to read {scripture.label} (an internet connection may be needed the first time).</p>
         )}
@@ -269,7 +273,7 @@ export default function HomeDashboard({
         </ul>
         <p className="dash-fineprint">
           {permissionNotes[notificationPermission] || permissionNotes.default}{' '}
-          Reminders when the app is closed are not active yet; they need push notifications or the planned Android app, which can schedule them on the phone itself.
+          Closed-app delivery starts after the notification dispatcher and push credentials are configured for this deployment.
         </p>
         <button className="dash-button dash-button-outline" onClick={() => onNavigate('reminders')}>Manage reminder settings</button>
       </section>
@@ -326,6 +330,7 @@ export default function HomeDashboard({
           <p className="dash-kicker">{prayer.title}</p>
           <p>{prayer.text}</p>
         </div>
+        <SpeechControls text={`${devotional.title}. ${devotional.reflection} ${prayer.title}. ${prayer.text}`} label="today’s devotional and prayer" />
         <div className="dash-actions">
           <button className="dash-button dash-button-navy" onClick={() => onNavigate('devotional')}>Read full devotional <Icon name="arrow" size={18} /></button>
           <button className="dash-button dash-button-outline" onClick={() => onOpenScripture(devotional.scripture)}>Open {devotional.scripture}</button>

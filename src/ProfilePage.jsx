@@ -23,6 +23,9 @@ export default function ProfilePage({
   authReady,
   sessionError,
   onSavePreferredName,
+  personalLibraryStatus,
+  onImportDeviceLibrary,
+  onRetryPersonalLibrarySync,
   onSignOut,
   onNavigate
 }) {
@@ -32,6 +35,42 @@ export default function ProfilePage({
   const [savingName, setSavingName] = useState(false);
   const [nameError, setNameError] = useState('');
   const [nameMessage, setNameMessage] = useState('');
+  const [importingLibrary, setImportingLibrary] = useState(false);
+  const [libraryImportError, setLibraryImportError] = useState('');
+  const [retryingLibrary, setRetryingLibrary] = useState(false);
+
+  const libraryStatus = ({
+    loading: 'Opening your library…',
+    syncing: 'Syncing account library…',
+    synced: 'Synced to your account',
+    device: 'Stored on this device',
+    'offline-cache': 'Saved on this device; waiting to sync',
+    'needs-migration': 'Cloud sync needs the personal library migration'
+  })[personalLibraryStatus] || 'Personal library status unavailable';
+
+  async function importDeviceLibrary() {
+    setLibraryImportError('');
+    setImportingLibrary(true);
+    try {
+      await onImportDeviceLibrary();
+    } catch (error) {
+      setLibraryImportError(error.message || 'Could not import this device’s personal data.');
+    } finally {
+      setImportingLibrary(false);
+    }
+  }
+
+  async function retryLibrarySync() {
+    setLibraryImportError('');
+    setRetryingLibrary(true);
+    try {
+      await onRetryPersonalLibrarySync();
+    } catch (error) {
+      setLibraryImportError(error.message || 'Could not sync your personal library.');
+    } finally {
+      setRetryingLibrary(false);
+    }
+  }
 
   useEffect(() => {
     setPreferredName(savedName);
@@ -58,7 +97,7 @@ export default function ProfilePage({
       <section className="page-intro">
         <p className="eyebrow">Your space</p>
         <h2>Profile & settings</h2>
-        <p>Your reflections, progress, and device settings stay on this device. Sign in to save your preferred name to your account and participate in the community.</p>
+        <p>Guest reflections and progress stay on this device. When signed in, your personal library can sync to your account; appearance and device notification settings remain on this device.</p>
       </section>
 
       <section className="panel profile-section" aria-label="Community account">
@@ -98,6 +137,22 @@ export default function ProfilePage({
             <button className="secondary-btn small" onClick={() => onNavigate('signin')}>Sign in</button>
           </div>
         )}
+      </section>
+
+      <section className="panel profile-section" aria-label="Personal library sync">
+        <div className="section-heading"><div><p className="mini-label">Your private library</p><h3>Personal data sync</h3></div></div>
+        <p>Saved verses, reading history, journal entries, seminar progress, reminders, growth check-ins, and private drafts are scoped to your account when you are signed in. Guest data remains on this device.</p>
+        <p role="status">{libraryStatus}</p>
+        {session && <>
+          <p>Importing merges this device’s existing personal data into your account. It does not erase the device copy.</p>
+          <button className="secondary-btn" onClick={importDeviceLibrary} disabled={importingLibrary || personalLibraryStatus === 'loading'}>
+            {importingLibrary ? 'Merging…' : 'Import this device’s data'}
+          </button>
+          {personalLibraryStatus !== 'synced' && <button className="secondary-btn small" onClick={retryLibrarySync} disabled={retryingLibrary || personalLibraryStatus === 'loading'}>
+            {retryingLibrary ? 'Syncing…' : 'Retry account sync'}
+          </button>}
+          {libraryImportError && <p role="alert">{libraryImportError}</p>}
+        </>}
       </section>
 
       <section className="panel profile-section" aria-label="App settings">
@@ -143,8 +198,9 @@ export default function ProfilePage({
 
       <section className="panel profile-section profile-premium" aria-label="Premium plans">
         <p className="mini-label">Coming later · optional</p>
-        <h3>Optional premium study tools</h3>
-        <p>Advanced courses and downloadable study materials may be offered in the future. Every feature in the app today remains free, and no payment system is active.</p>
+        <h3>SHEKINA Premium</h3>
+        <p>See published membership plans, authorised digital resources and transparent donation options. Essential Bible, prayer, worship and community access remains available for free.</p>
+        <button className="primary-btn small" onClick={() => onNavigate('membership')}>View membership and marketplace</button>
       </section>
 
       <p className="local-data-note"><a href="./privacy.html">Privacy policy</a></p>

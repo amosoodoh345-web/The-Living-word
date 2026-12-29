@@ -2,8 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 import './AdminDashboard.css';
+import PlatformAdminCenter from './PlatformAdminCenter';
 
 const NAV_ITEMS = [
+  { id: 'platform', label: 'Platform Centre', icon: '✦' },
   { id: 'overview', label: 'Overview', icon: '📊' },
   { id: 'testimonies', label: 'Testimonies', icon: '📖' },
   { id: 'comments', label: 'Comments', icon: '💬' },
@@ -18,8 +20,8 @@ const INITIAL_STATS = [
   { label: 'Open Reports', value: '...', icon: '🛡️', note: 'Awaiting resolution' },
 ];
 
-export default function AdminDashboard() {
-  const [activeView, setActiveView] = useState('overview');
+export default function AdminDashboard({ session }) {
+  const [activeView, setActiveView] = useState('platform');
   const [menuOpen, setMenuOpen] = useState(false);
   const [stats, setStats] = useState(INITIAL_STATS);
   const [statsError, setStatsError] = useState('');
@@ -46,6 +48,7 @@ export default function AdminDashboard() {
   const [settingsSuccess, setSettingsSuccess] = useState('');
 
   const pageTitles = {
+    platform: 'Platform Command Centre',
     overview: 'Dashboard Overview',
     testimonies: 'Testimony Management',
     comments: 'Community Comments',
@@ -436,6 +439,8 @@ export default function AdminDashboard() {
         </header>
 
         <section className="admin-content">
+
+          {activeView === 'platform' && <PlatformAdminCenter session={session} />}
 
           {activeView === 'overview' && (
             <>

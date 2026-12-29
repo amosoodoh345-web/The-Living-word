@@ -1,4 +1,5 @@
 import { GROWTH_PRACTICES, getGrowthSummary, localDateKey } from './lib/spiritualGrowth';
+import SpeechControls from './SpeechControls';
 
 export default function SpiritualGrowthPage({ activity, onToggle }) {
   const today = new Date();
@@ -12,6 +13,7 @@ export default function SpiritualGrowthPage({ activity, onToggle }) {
         <p className="eyebrow">Small steps, faithfully noticed</p>
         <h2>Your spiritual rhythm</h2>
         <p>Mark the practices you made time for today. This is a personal reflection aid, not a measure of your faith.</p>
+        <SpeechControls text={`Your spiritual rhythm. ${GROWTH_PRACTICES.map((practice) => practice.label).join('. ')}. Your check-ins are stored only in this browser on this device. They are not synced or shared.`} label="spiritual growth practices" />
       </section>
 
       <section className="growth-summary-grid" aria-label="Your growth summary">

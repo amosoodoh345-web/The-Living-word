@@ -1,5 +1,6 @@
 // Comprehensive Bible Library with 73 Books (OT, Deuterocanon / Apocrypha, NT)
 // Includes offline bundled chapters and dynamic full-bible API retrieval with automatic offline caching.
+import { getOfflineItem, saveOfflineItem } from '../lib/offlineStore';
 
 export const BIBLE_BOOKS = [
   {
@@ -2947,6 +2948,14 @@ export async function loadChapterVerses(bookName, chapterNumber, translation = '
   }
 
   try {
+    const saved = await getOfflineItem(`bible:${bookInfo.name}:${chapter}:${trans}`);
+    if (Array.isArray(saved?.content) && saved.content.length) {
+      memCache.set(cacheKey, saved.content);
+      return { verses: saved.content, source: 'downloaded', bookInfo };
+    }
+  } catch { /* IndexedDB can be unavailable; the existing cache paths remain available. */ }
+
+  try {
     const raw = localStorage.getItem(cacheKey);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -2992,6 +3001,9 @@ export async function loadChapterVerses(bookName, chapterNumber, translation = '
     }));
 
     memCache.set(cacheKey, verses);
+    try {
+      await saveOfflineItem({ id: `bible:${bookInfo.name}:${chapter}:${trans}`, category: 'bible', title: `${bookInfo.name} ${chapter} · ${trans.toUpperCase()}`, content: verses, translation: trans, book: bookInfo.name, chapter, sizeBytes: new Blob([JSON.stringify(verses)]).size });
+    } catch { /* Browsing a chapter should not fail when device storage is full. */ }
     try {
       localStorage.setItem(cacheKey, JSON.stringify(verses));
     } catch (e) {
