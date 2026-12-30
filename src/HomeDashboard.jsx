@@ -74,7 +74,7 @@ export default function HomeDashboard({
   onNavigate,
   onOpenScripture,
   onOpenSession,
-  reminders, 
+  reminders,
   notificationPermission,
   seminarProgress,
   growthSummary,

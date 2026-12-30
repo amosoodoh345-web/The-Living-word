@@ -3,4 +3,5 @@ dist/
 .vite/
 .envs
 .env.local
+supabase/.temp/
 !.env.example
